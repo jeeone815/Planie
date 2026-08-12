@@ -1,5 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs";
-import { ACTION, ENTITY_TYPE } from "@prisma/client";
+import { ACTION, ENTITY_TYPE } from "@/lib/enums";
 
 import { db } from "@/lib/db";
 

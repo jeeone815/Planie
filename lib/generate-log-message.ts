@@ -1,4 +1,5 @@
-import { ACTION, AuditLog } from "@prisma/client";
+import { AuditLog } from "@prisma/client";
+import { ACTION } from "@/lib/enums";
 
 export const generateLogMessage = (log: AuditLog) => {
   const { action, entityTitle, entityType } = log;

@@ -2,7 +2,7 @@
 
 import { auth } from "@clerk/nextjs";
 import { revalidatePath } from "next/cache";
-import { ACTION, ENTITY_TYPE } from "@prisma/client";
+import { ACTION, ENTITY_TYPE } from "@/lib/enums";
 
 import { db } from "@/lib/db";
 import { createAuditLog } from "@/lib/create-audit-log";
@@ -54,20 +54,28 @@ const handler = async (data: InputType): Promise<ReturnType> => {
         boardId: listToCopy.boardId,
         title: `${listToCopy.title} - Copy`,
         order: newOrder,
-        cards: {
-          createMany: {
-            data: listToCopy.cards.map((card) => ({
-              title: card.title,
-              description: card.description,
-              order: card.order,
-            })),
-          },
-        },
-      },
-      include: {
-        cards: true,
       },
     });
+
+    // SQLite doesn't support nested createMany — create cards individually
+    await Promise.all(
+      listToCopy.cards.map((card) =>
+        db.card.create({
+          data: {
+            title: card.title,
+            description: card.description,
+            order: card.order,
+            listId: list!.id,
+          },
+        })
+      )
+    );
+
+    // Re-fetch with cards included
+    list = await db.list.findUnique({
+      where: { id: list.id },
+      include: { cards: true },
+    }) as typeof list;
 
     await createAuditLog({
       entityTitle: list.title,
